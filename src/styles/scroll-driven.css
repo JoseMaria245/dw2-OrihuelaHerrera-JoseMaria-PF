@@ -1,0 +1,54 @@
+/* Mejora progresiva: el contenido sigue visible sin soporte de timelines. */
+@supports (animation-timeline: scroll()) and (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      background: #F05A2B;
+      transform-origin: left;
+      z-index: 15;
+      pointer-events: none;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Animamos el recorte interior, sin alterar el tamaño ni el hover de la tarjeta. */
+    .product-image-wrap {
+      view-timeline-name: --product-entry;
+      view-timeline-axis: block;
+    }
+    .product-image-wrap img {
+      animation: product-depth linear both;
+      animation-timeline: --product-entry;
+      animation-range: entry 0% entry 100%;
+    }
+
+    .story-image,
+    .about-hero-image {
+      overflow: hidden;
+      view-timeline-name: --editorial-image;
+      view-timeline-axis: block;
+    }
+    .story-image img,
+    .about-hero-image img {
+      animation: editorial-depth linear both;
+      animation-timeline: --editorial-image;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes reading-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes product-depth {
+  from { scale: 1.08; opacity: .6; }
+  to { scale: 1; opacity: 1; }
+}
+@keyframes editorial-depth {
+  from { scale: 1.12; translate: 0 -3%; }
+  to { scale: 1.12; translate: 0 3%; }
+}
